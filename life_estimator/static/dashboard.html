@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Estimator - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <nav class="bg-blue-600 p-4 text-white flex justify-between items-center shadow-md">
+        <h1 class="text-xl font-bold">Meu Dashboard de Saúde</h1>
+        <div class="flex items-center gap-4">
+            <span id="user-name" class="font-medium"></span>
+            <button onclick="openProfileModal()" class="hover:bg-blue-700 p-2 rounded-full transition" title="Meu Perfil">
+                <i class="fas fa-user-circle text-xl"></i>
+            </button>
+            <button id="btn-logout" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600">Sair</button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Formulário de Novo Registro -->
+        <div class="bg-white p-6 rounded-lg shadow-md md:col-span-1">
+            <h2 class="text-lg font-bold mb-4">Novo Registro</h2>
+            <form id="form-record" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Idade</label>
+                    <input type="number" id="age" required class="w-full border p-2 rounded">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium">Peso (kg)</label>
+                        <input type="number" step="0.1" id="weight" required class="w-full border p-2 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Altura (m)</label>
+                        <input type="number" step="0.01" id="height" required class="w-full border p-2 rounded">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="smoker" class="h-4 w-4">
+                    <label class="text-sm font-medium">Sou Fumante</label>
+                </div>
+                <div id="div-years-smoking" class="hidden">
+                    <label class="block text-sm font-medium">Anos fumando</label>
+                    <input type="number" id="years-smoking" class="w-full border p-2 rounded">
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="exercises" class="h-4 w-4">
+                    <label class="text-sm font-medium">Pratico Exercícios</label>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Salvar Registro</button>
+            </form>
+            <div id="record-msg" class="mt-2 text-sm text-center"></div>
+        </div>
+
+        <!-- Gráficos e Recomendações -->
+        <div class="bg-white p-6 rounded-lg shadow-md md:col-span-2 space-y-6">
+            <div>
+                <h2 class="text-lg font-bold mb-2">Evolução do IMC</h2>
+                <canvas id="chartBmi" height="100"></canvas>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold mb-2">Estimativa de Vida (Anos)</h2>
+                <canvas id="chartLife" height="100"></canvas>
+            </div>
+
+            <div id="recommendations-section" class="mt-6">
+                <h2 class="text-lg font-bold mb-2">Recomendações de Saúde</h2>
+                <ul id="recommendations-list" class="list-disc list-inside text-gray-700">
+                    <!-- Recomendações serão inseridas aqui pelo JS -->
+                </ul>
+            </div>
+
+            <div id="trends-section" class="mt-6">
+                <h2 class="text-lg font-bold mb-2">Análise de Tendências</h2>
+                <ul id="trends-list" class="list-disc list-inside text-gray-700">
+                    <!-- Tendências serão inseridas aqui pelo JS -->
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal de Perfil -->
+    <div id="profile-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Meu Perfil</h3>
+                <form id="profile-form" class="mt-4 text-left">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Nome</label>
+                        <input type="text" id="profile-name" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                        <input type="email" id="profile-email" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-col space-y-3">
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition">
+                            Atualizar Dados
+                        </button>
+                        <button type="button" onclick="deleteAccount()" class="w-full bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-md text-sm font-medium transition">
+                            Excluir Minha Conta
+                        </button>
+                        <button type="button" onclick="closeProfileModal()" class="w-full bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-md text-sm font-medium transition">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
